@@ -5,7 +5,7 @@
  * MODELS). Entities are auto-detected from the
  * EMS-ESP names and can be overridden per item in the card config.
  */
-const CARD_VERSION = "0.9.0";
+const CARD_VERSION = "0.9.1";
 
 // SVG coordinate system (viewBox 0 -25 1060 770). Label positions are given
 // in SVG units and converted to percentages of the card.
@@ -98,6 +98,18 @@ const ENTITY_DEFS = {
   currtemp: ["sensor", "hc1_currtemp"],
   seltemp: ["number", "hc1_seltemp"],
   dampedoutdoortemp: ["sensor", "dampedoutdoortemp"],
+};
+
+// EMS-ESP text values in English and Dutch, translated to the card language. A value that is
+// already in the card language, or that is not in this list, is shown as Home Assistant formats it.
+const VALUE_EN_NL = {
+  "heating": "verwarmen", "cooling": "koelen", "heating & cooling": "verwarmen & koelen", "cooling only": "alleen koelen",
+  "hot water": "warm water", "defrost": "ontdooien", "pool": "zwembad", "pool heating": "zwembad verwarmen",
+  "compressor alarm": "compressoralarm", "off": "uit", "on": "aan",
+};
+const VALUE_I18N = {
+  nl: { ...VALUE_EN_NL, dhw: "warm water" },
+  en: Object.fromEntries(Object.entries(VALUE_EN_NL).map(([en, nl]) => [nl, en])),
 };
 
 const I18N = {
@@ -667,6 +679,12 @@ class EnvilineSchemaCard extends HTMLElement {
   }
 
   _format(stateObj) {
+    // EMS-ESP sends text values (mode, activity, heater status) in the gateway language, which can differ
+    // from the card language (since EMS-ESP 3.10 some gateways can only run in English). Show them in the card language.
+    // Only sensors and selects: Home Assistant already translates on/off of binary sensors and switches.
+    const raw = /^(sensor|select)\./.test(stateObj.entity_id || "");
+    const word = raw && VALUE_I18N[this._lang()]?.[String(stateObj.state).toLowerCase()];
+    if (word) return word;
     if (this._hass.formatEntityState) return this._hass.formatEntityState(stateObj);
     const unit = stateObj.attributes.unit_of_measurement;
     return unit ? `${stateObj.state} ${unit}` : stateObj.state;
