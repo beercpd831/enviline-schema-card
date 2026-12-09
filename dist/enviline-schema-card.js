@@ -5,7 +5,7 @@
  * MODELS). Entities are auto-detected from the
  * EMS-ESP names and can be overridden per item in the card config.
  */
-const CARD_VERSION = "0.9.0";
+const CARD_VERSION = "0.10.0";
 
 // SVG coordinate system (viewBox 0 -25 1060 770). Label positions are given
 // in SVG units and converted to percentages of the card.
@@ -43,8 +43,8 @@ const REFRIGERANTS = {
 //   PC0 flow and TC1 - TC0. Both models default to hppower: a 5800i user
 //   confirmed hppower works and the flow calculation did not (no pc0flow).
 const MODELS = {
-  enviline: { title: { nl: "EnviLine Tower", en: "EnviLine Tower" }, heat_source: "hppower" },
-  compress_5800i: { title: { nl: "Compress 5800i AW binnendeel", en: "Compress 5800i AW indoor unit" }, refrigerant: "R290", heat_source: "hppower" },
+  enviline: { title: { nl: "EnviLine Tower", en: "EnviLine Tower", de: "EnviLine Tower" }, heat_source: "hppower" },
+  compress_5800i: { title: { nl: "Compress 5800i AW binnendeel", en: "Compress 5800i AW indoor unit", de: "Compress 5800i AW Inneneinheit" }, refrigerant: "R290", heat_source: "hppower" },
 };
 
 // Buffer tank layouts: 4 = in line with four connections (heat pump in/out,
@@ -99,6 +99,19 @@ const ENTITY_DEFS = {
   seltemp: ["number", "hc1_seltemp"],
   dampedoutdoortemp: ["sensor", "dampedoutdoortemp"],
 };
+
+// EMS-ESP text values as the gateway sends them in English, German and Dutch (EMS-ESP locale_translations.h),
+// shown in the card language. A value that is not in this list is shown as Home Assistant formats it.
+const VALUE_WORDS = [
+  // [en, de, nl]
+  ["heating", "Heizen", "verwarmen"], ["cooling", "Kühlen", "koelen"], ["heating & cooling", "Heizen & Kühlen", "verwarmen & koelen"],
+  ["cooling only", "nur Kühlen", "alleen koelen"], ["hot water", "Warmwasser", "warm water"], ["defrost", "Abtauen", "ontdooien"],
+  ["pool", "Pool", "zwembad"], ["pool heating", "Pool beheizen", "zwembadverwarming"], ["compressor alarm", "Alarm Kompressor", "compressor alarm"],
+  ["off", "aus", "uit"], ["on", "an", "aan"],
+];
+const VALUE_LANGS = ["en", "de", "nl"];
+const VALUE_I18N = Object.fromEntries(VALUE_LANGS.map((lang, li) => [lang,
+  Object.fromEntries(VALUE_WORDS.flatMap((w) => w.map((x) => [x.toLowerCase(), w[li]])))]));
 
 const I18N = {
   nl: {
@@ -169,6 +182,76 @@ const I18N = {
       currtemp: ["Kamer ", "Huidige kamertemperatuur"],
       seltemp: ["Setpoint ", "Thermostaat setpoint kamer"],
       dampedoutdoortemp: ["Gedempt buiten ", "Gedempte buitentemperatuur"],
+    },
+  },
+  de: {
+    history: "Klick für Sensorverlauf",
+    outdoor_unit: "Außeneinheit (Monoblock)",
+    tower: "EnviLine Tower",
+    house: "Haus",
+    evaporator: "Verdampfer",
+    drain_pan: "Kondensatwanne",
+    fourway: "4-Wege-Ventil",
+    compressor: "Verdichter",
+    eev: "Expansionsventil",
+    condenser: "Verflüssiger",
+    floor: "Fußbodenheizung",
+    buffer: "Pufferspeicher",
+    backup: "Zuheizer",
+    threeway: "3-Wege-Ventil",
+    dhw: "Warmwasser",
+    cop_calc: "COP (berechnet aus Wärmeleistung und elektrischer Leistung)",
+    heat_flow: "Wärmeleistung, berechnet: Durchfluss PC0 × (TC1 − TC0) × 1,163 W pro l/h pro K",
+    legend_p: "PL1 / PH1 = Drucksensor, als Sättigungstemperatur angezeigt",
+    legend_p_ref: "PL1 / PH1 = Drucksensor: bar (abs., {r}) und Sättigungstemp.",
+    pressure_note: "Absolutdruck, berechnet aus der Sättigungstemperatur für {r}",
+    legend_t: "TR5 / TR6 = gemessene Gastemperatur · ÜH = TR − P",
+    d: {
+      outdoortemp: ["Außen ", "Außentemperatur (Sensor der Wärmepumpe)"],
+      hpmode: ["", "Betriebsart Wärmepumpe (Einstellung)"],
+      hpactivity: ["WP ", "Verdichteraktivität"],
+      hptl2: ["TL2 ", "TL2 - Lufteintrittstemperatur"],
+      hpta4: ["TA4 ", "TA4 - Temperatur Kondensatwanne"],
+      hpea0: ["Heiz. ", "EA0 - Heizung Kondensatwanne"],
+      hppl1: ["PL1 ", "PL1 - Niederdrucksensor, als Sättigungstemperatur angezeigt (Verdampfungstemperatur)"],
+      hptr5: ["TR5 ", "TR5 - Gemessene Sauggastemperatur (Verdichtereintritt)"],
+      hpph1: ["PH1 ", "PH1 - Hochdrucksensor, als Sättigungstemperatur angezeigt (Verflüssigungstemperatur)"],
+      hptr6: ["TR6 ", "TR6 - Gemessene Heißgastemperatur (Verdichteraustritt)"],
+      superheat_suction: ["ÜH ", "Sauggasüberhitzung = TR5 - PL1 (normal einige K)"],
+      superheat_discharge: ["ÜH ", "Heißgasüberhitzung = TR6 - PH1"],
+      hpcompspd: ["Verdichter ", "Verdichterdrehzahl"],
+      hptr1: ["TR1 ", "TR1 - Verdichtertemperatur"],
+      hptr3: ["TR3 ", "TR3 - Kältemitteltemperatur Flüssigkeitsseite"],
+      hptr4: ["TR4 ", "TR4 - Temperatur Verdampfereintritt"],
+      hp4way: ["", "VR4 - 4-Wege-Ventil (aus = Heizen)"],
+      hptc3: ["TC3 ", "TC3 - Wasseraustritt Verflüssiger (Außeneinheit)"],
+      hptc1: ["TC1 ", "TC1 - Vorlauf im Tower (vor dem Zuheizer)"],
+      hptc0: ["TC0 ", "TC0 - Rücklauf zur Wärmepumpe (im Tower, nach der Pumpe)"],
+      hppower: ["Wärme ", "Wärmeleistung"],
+      electric_power: ["Elektrisch ", "Elektrische Leistung der Wärmepumpe (ohne eigenen Zähler: EMS-ESP Verdichterleistung hpcurrpower)"],
+      pc0flow: ["Durchfluss ", "Durchfluss Primärpumpe PC0"],
+      fanspd: ["Lüfter ", "Lüfterdrehzahl Außeneinheit"],
+      cop: ["COP ", "COP - Wärmeleistung geteilt durch elektrische Leistung"],
+      scop: ["SCOP ", "Jahresarbeitszahl seit Installation: abgegebene Energie geteilt durch aufgenommene Energie (EMS-ESP-Zähler, inklusive Zuheizer)"],
+      nrgsupptotal: ["", "Abgegebene Energie gesamt (EMS-ESP)"],
+      nrgconstotal: ["", "Aufgenommene Energie gesamt (EMS-ESP)"],
+      nrgtotal: ["", "Abgegebene Energie gesamt, neuere Wärmepumpen wie die 5800i (EMS-ESP nrgtotal)"],
+      metertotal: ["", "Aufgenommene Energie gesamt, neuere Wärmepumpen wie die 5800i (EMS-ESP metertotal)"],
+      auxheaterstatus: ["", "Status elektrischer Zuheizer"],
+      ww3wayvalve: ["", "3-Wege-Ventil Warmwasser"],
+      wwcurtemp: ["Oben ", "Warmwasser - interne Temperatur"],
+      hptw1: ["TW1 ", "TW1 - Temperatur Warmwasserspeicher (Mitte)"],
+      heatingpump: ["", "Pumpe Wärmepumpenkreis (primär)"],
+      hpcircspd: ["Pumpe ", "Drehzahl Pumpe Wärmepumpenkreis"],
+      vc0valve: ["VC0 ", "VC0 - Bypassventil (an = Bypass)"],
+      curflowtemp: ["Puffer T0 ", "T0 - Vorlauftemperatur, oben im Pufferspeicher (gleicher Sensor wie headertemp)"],
+      curflowtemp_nobuf: ["T0 ", "T0 - Vorlauftemperatur zum Heizkreis"],
+      targetflowtemp: ["Soll ", "Berechnete Vorlauftemperatur (Heizkurve)"],
+      headertemp: ["Puffer ", "Temperatur Pufferspeicher / hydraulische Weiche (Ersatz für T0, gleicher Sensor)"],
+      pc1on: ["", "Pumpe Fußbodenheizung (PC1)"],
+      currtemp: ["Raum ", "Aktuelle Raumtemperatur"],
+      seltemp: ["Soll ", "Raumsollwert"],
+      dampedoutdoortemp: ["Gedämpft außen ", "Gedämpfte Außentemperatur"],
     },
   },
   en: {
@@ -667,6 +750,12 @@ class EnvilineSchemaCard extends HTMLElement {
   }
 
   _format(stateObj) {
+    // EMS-ESP sends text values (mode, activity, heater status) in the gateway language, which can differ
+    // from the card language (since EMS-ESP 3.10 some gateways can only run in English). Show them in the card language.
+    // Only sensors and selects: Home Assistant already translates on/off of binary sensors and switches.
+    const raw = /^(sensor|select)\./.test(stateObj.entity_id || "");
+    const word = raw && VALUE_I18N[this._lang()]?.[String(stateObj.state).toLowerCase()];
+    if (word) return word;
     if (this._hass.formatEntityState) return this._hass.formatEntityState(stateObj);
     const unit = stateObj.attributes.unit_of_measurement;
     return unit ? `${stateObj.state} ${unit}` : stateObj.state;
@@ -827,6 +916,7 @@ const EDITOR_GROUPS = [
 ];
 const GROUP_TITLES = {
   nl: { refrigerant: "Koudemiddel en compressor", outdoor: "Buitenunit", water: "Watercircuit", dhw: "Warm water", power: "Vermogen", room: "Thermostaat", auto: "EMS-ESP-entiteiten automatisch zoeken", transparent: "Transparante achtergrond", max_width: "Maximale breedte (%)", language: "Taal (leeg = HA-taal)", refrigerant: "Koudemiddel (voor druk in bar, zie typeplaatje)", model: "Model warmtepomp", title_indoor: "Naam binnendeel (leeg = volgens model)", buffer: "Buffervat", heat_source: "Warmtevermogen (leeg = volgens model)", buffer_4: "In lijn, 4 aansluitingen", buffer_tee: "Op T-stukken, 2 aansluitingen (ontkoppeling)", buffer_series: "In serie in de retour, 2 aansluitingen", buffer_none: "Geen buffervat", heat_hppower: "EMS-ESP hppower", heat_flow: "Berekend uit debiet PC0 en TC1 − TC0", show_scop: "SCOP tonen", scop_auto: "Alleen zonder live COP (geen elektrisch vermogen)", scop_always: "Altijd", scop_never: "Nooit" },
+  de: { refrigerant: "Kältemittel und Verdichter", outdoor: "Außeneinheit", water: "Wasserkreis", dhw: "Warmwasser", power: "Leistung", room: "Thermostat", auto: "EMS-ESP-Entitäten automatisch suchen", transparent: "Transparenter Hintergrund", max_width: "Maximale Breite (%)", language: "Sprache (leer = HA-Sprache)", refrigerant: "Kältemittel (für Druck in bar, siehe Typenschild)", model: "Wärmepumpenmodell", title_indoor: "Name Inneneinheit (leer = nach Modell)", buffer: "Pufferspeicher", heat_source: "Wärmeleistung (leer = nach Modell)", buffer_4: "In Reihe, 4 Anschlüsse", buffer_tee: "An T-Stücken, 2 Anschlüsse (hydraulische Entkopplung)", buffer_series: "In Serie im Rücklauf, 2 Anschlüsse", buffer_none: "Kein Pufferspeicher", heat_hppower: "EMS-ESP hppower", heat_flow: "Berechnet aus Durchfluss PC0 und TC1 − TC0", show_scop: "SCOP anzeigen", scop_auto: "Nur ohne Live-COP (keine elektrische Leistung)", scop_always: "Immer", scop_never: "Nie" },
   en: { refrigerant: "Refrigerant and compressor", outdoor: "Outdoor unit", water: "Water circuit", dhw: "Hot water", power: "Power", room: "Thermostat", auto: "Auto-detect EMS-ESP entities", transparent: "Transparent background", max_width: "Maximum width (%)", language: "Language (empty = HA language)", refrigerant: "Refrigerant (for pressure in bar, see type plate)", model: "Heat pump model", title_indoor: "Indoor unit name (empty = from model)", buffer: "Buffer tank", heat_source: "Heat output (empty = from model)", buffer_4: "In line, 4 connections", buffer_tee: "On T-pieces, 2 connections (hydraulic separation)", buffer_series: "In series in the return, 2 connections", buffer_none: "No buffer tank", heat_hppower: "EMS-ESP hppower", heat_flow: "Calculated from PC0 flow and TC1 − TC0", show_scop: "Show SCOP", scop_auto: "Only without live COP (no electrical power)", scop_always: "Always", scop_never: "Never" },
 };
 
@@ -881,7 +971,7 @@ class EnvilineSchemaCardEditor extends HTMLElement {
       { name: "transparent", selector: { boolean: {} } },
       { name: "max_width", selector: { number: { min: 20, max: 100, step: 5, mode: "slider", unit_of_measurement: "%" } } },
       { name: "refrigerant", selector: { select: { mode: "dropdown", options: Object.keys(REFRIGERANTS) } } },
-      { name: "language", selector: { select: { mode: "dropdown", options: [{ value: "nl", label: "Nederlands" }, { value: "en", label: "English" }] } } },
+      { name: "language", selector: { select: { mode: "dropdown", options: [{ value: "nl", label: "Nederlands" }, { value: "en", label: "English" }, { value: "de", label: "Deutsch" }] } } },
       ...EDITOR_GROUPS.map(([group, keys]) => ({
         type: "expandable",
         name: "entities",

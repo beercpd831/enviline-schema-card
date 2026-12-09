@@ -13,7 +13,7 @@ What moves live:
 - Pumps (`heatingpump`, `pc1on`) light up when running.
 - Every label and symbol opens the more-info dialog (history) on click.
 
-The card is drawn as inline SVG, so it follows your light or dark theme. Text is available in Dutch and English (follows the HA language by default).
+The card is drawn as inline SVG, so it follows your light or dark theme. Text is available in Dutch, English and German (follows the HA language by default). EMS-ESP text values (mode, compressor activity, backup heater) are shown in the card language, whichever of these three languages the EMS-ESP gateway uses.
 
 ![Light theme, heat pump heating hot water](docs/dhw-light.png)
 
@@ -42,7 +42,7 @@ Auto-detection looks for entity ids that end in the EMS-ESP short name (`…_hpt
 type: custom:enviline-schema-card
 transparent: true          # no card background
 max_width: 80              # optional: limit the width (in % of the card, or e.g. 900px), centred
-language: nl               # nl or en, default = HA language
+language: nl               # nl, en or de, default = HA language
 refrigerant: R410A         # R410A, R32 or R290: also show PL1/PH1 as pressure in bar
 hide: [hpea0, hptr1]       # labels to leave out
 show_scop: true            # SCOP: true = always, false = never, unset = only without live COP
